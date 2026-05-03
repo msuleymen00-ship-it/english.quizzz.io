@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English — Тест</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(160deg, #0d1b3e 0%, #1a2f6e 60%, #0d1b3e 100%);
+    min-height: 100vh;
+    color: #fff;
+    padding: 24px 16px 48px;
+  }
+  .header { text-align: center; padding: 24px 0 32px; }
+  .icon { font-size: 52px; margin-bottom: 12px; }
+  .header h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+  .header p { font-size: 14px; color: rgba(255,255,255,0.55); margin-top: 6px; }
+
+  .card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-label { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 12px; }
+
+  .count-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .count-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    color: rgba(255,255,255,0.65);
+    font-size: 17px;
+    font-weight: 600;
+    padding: 14px 8px;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+  }
+  .count-btn:hover { background: rgba(255,255,255,0.14); }
+  .count-btn.active {
+    background: rgba(70,130,255,0.25);
+    border-color: #4a90ff;
+    color: #fff;
+  }
+
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .mode-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    color: rgba(255,255,255,0.65);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 16px 12px;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+  }
+  .mode-btn .mode-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+  .mode-btn .mode-sub { font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.4); display: block; margin-top: 2px; }
+  .mode-btn:hover { background: rgba(255,255,255,0.14); }
+  .mode-btn.active {
+    background: rgba(70,130,255,0.2);
+    border-color: #4a90ff;
+    color: #fff;
+  }
+  .mode-btn.active .mode-sub { color: rgba(255,255,255,0.6); }
+
+  .start-btn {
+    display: block;
+    width: 100%;
+    background: #4a7aff;
+    border: none;
+    border-radius: 16px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.18s;
+    margin-bottom: 12px;
+    letter-spacing: 0.2px;
+  }
+  .start-btn:hover { background: #3a6aff; transform: translateY(-1px); }
+  .start-btn:active { transform: translateY(0); }
+  .start-btn.secondary {
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    font-weight: 600;
+    color: rgba(255,255,255,0.8);
+  }
+  .start-btn.secondary:hover { background: rgba(255,255,255,0.14); }
+
+  .hint { text-align: center; font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 8px; }
+
+  /* Quiz screen */
+  #quiz-screen { display: none; }
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    height: 6px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: #4a7aff;
+    border-radius: 8px;
+    transition: width 0.3s;
+  }
+  .q-counter {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 16px;
+  }
+  .q-text {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.55;
+    margin-bottom: 22px;
+    min-height: 60px;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid rgba(255,255,255,0.13);
+    border-radius: 14px;
+    color: rgba(255,255,255,0.85);
+    font-size: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .opt-btn:hover:not(:disabled) { background: rgba(255,255,255,0.13); border-color: rgba(255,255,255,0.25); }
+  .opt-label {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .opt-btn.correct { background: rgba(50,200,100,0.18); border-color: #32c864; }
+  .opt-btn.correct .opt-label { background: #32c864; color: #fff; }
+  .opt-btn.wrong { background: rgba(255,80,80,0.18); border-color: #ff5050; }
+  .opt-btn.wrong .opt-label { background: #ff5050; color: #fff; }
+  .opt-btn.reveal-correct { background: rgba(50,200,100,0.1); border-color: rgba(50,200,100,0.5); }
+  .opt-btn.reveal-correct .opt-label { background: rgba(50,200,100,0.4); }
+  .opt-btn:disabled { cursor: default; }
+
+  .nav-row { display: flex; gap: 10px; margin-top: 20px; }
+  .nav-btn {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.14); }
+  .nav-btn.primary { background: #4a7aff; border-color: transparent; }
+  .nav-btn.primary:hover { background: #3a6aff; }
+
+  /* Results */
+  #result-screen { display: none; text-align: center; }
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    border: 5px solid #4a7aff;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 24px auto;
+  }
+  .score-num { font-size: 38px; font-weight: 700; }
+  .score-lbl { font-size: 12px; color: rgba(255,255,255,0.5); }
+  .result-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin: 20px 0;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .stat-val { font-size: 24px; font-weight: 700; }
+  .stat-key { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .stat-box.green .stat-val { color: #32c864; }
+  .stat-box.red .stat-val { color: #ff5050; }
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div id="home-screen">
+  <div class="header">
+    <div class="icon">📚</div>
+    <h1>English</h1>
+    <p>300 вопросов для подготовки к экзамену</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Количество вопросов:</div>
+    <div class="count-grid">
+      <button class="count-btn" onclick="setCount(10)">10</button>
+      <button class="count-btn" onclick="setCount(20)">20</button>
+      <button class="count-btn active" onclick="setCount(30)">30</button>
+      <button class="count-btn" onclick="setCount(50)">50</button>
+      <button class="count-btn" onclick="setCount(100)">100</button>
+      <button class="count-btn" onclick="setCount(300)">300</button>
+    </div>
+
+    <div class="card-label" style="margin-top:18px;">Режим:</div>
+    <div class="mode-grid">
+      <button class="mode-btn active" onclick="setMode('study')" id="mode-study">
+        <span class="mode-icon">📖</span>
+        Учёба
+        <span class="mode-sub">A всегда верный</span>
+      </button>
+      <button class="mode-btn" onclick="setMode('exam')" id="mode-exam">
+        <span class="mode-icon">🎯</span>
+        Экзамен
+        <span class="mode-sub">ответы перемешаны</span>
+      </button>
+    </div>
+  </div>
+
+  <button class="start-btn" onclick="startQuiz('random')">🔀 Случайные вопросы</button>
+  <button class="start-btn secondary" onclick="startQuiz('sequential')">📋 По порядку</button>
+  <p class="hint">⏱ 30 мин на 30 вопросов на реальном экзамене</p>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill"></div>
+  </div>
+  <div class="q-counter">
+    <span id="q-num">Вопрос 1 из 30</span>
+    <span id="q-score">✓ 0</span>
+  </div>
+  <div class="card" id="q-card">
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn" onclick="goHome()">🏠 Выйти</button>
+    <button class="nav-btn primary" id="next-btn" onclick="nextQuestion()" style="display:none;">Далее →</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="header">
+    <div class="icon" id="result-icon">🎉</div>
+    <h1>Результат</h1>
+  </div>
+  <div class="score-circle">
+    <div class="score-num" id="score-pct"></div>
+    <div class="score-lbl">баллов</div>
+  </div>
+  <div class="result-stats">
+    <div class="stat-box green">
+      <div class="stat-val" id="stat-correct"></div>
+      <div class="stat-key">Правильно</div>
+    </div>
+    <div class="stat-box red">
+      <div class="stat-val" id="stat-wrong"></div>
+      <div class="stat-key">Неправильно</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="stat-total"></div>
+      <div class="stat-key">Всего вопросов</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="stat-pct"></div>
+      <div class="stat-key">Процент</div>
+    </div>
+  </div>
+  <button class="start-btn" onclick="startQuiz(lastOrder)">🔄 Ещё раз</button>
+  <button class="start-btn secondary" onclick="goHome()">🏠 На главную</button>
+</div>
+
+<script>
+const QUESTIONS = [
+  {q:"Choose the right variant of Present Continuous. She can't come to the phone now. She …. a shower.",o:["is having","has","will have","had"]},
+  {q:"Choose the right variant of Present Simple. She __ to the gym three times a week.",o:["goes","am going","going is","go"]},
+  {q:"Traditional Kazakh … revolves around mutton and horse meat as well as various milk products.",o:["cuisine","kitchen","culture","history"]},
+  {q:"'An apple a day keeps the ____ away.'",o:["doctor","teacher","engineer","pensioner"]},
+  {q:"Choose the right variant in Past Simple. They ___ last year.",o:["got married","are marrying","is married","will get marry"]},
+  {q:"Peter picked up the tickets when Sarah __ a siesta. (Past Continuous)",o:["was having","had","will having","not have"]},
+  {q:"Football player is in a position to put the ball into the net and score a _.",o:["goal","yellow card","kick","foul"]},
+  {q:"I ____ aerobics.",o:["do","jump","play","go"]},
+  {q:"He says he's got the flu, but it's really just a cold. He's _________ a lot at night.",o:["coughing","hearing","swelling","itching"]},
+  {q:"He's developed ___________ to cats. He starts sneezing as soon as he comes near one.",o:["an allergy","a cough","a sprain","pneumonia"]},
+  {q:"Maria cleaned the kitchen ___ I did the bathroom.",o:["while","as","first of all","eventuality"]},
+  {q:"He opened the door _______ I touched the handle.",o:["just as","finally","as for","first of all"]},
+  {q:"A '___?' B 'Tomorrow. My flight is in the morning'.",o:["When are you going to leave?","When have you been leaving?","When is you leaving?","When did you leave?"]},
+  {q:"I won't __ anybody where you are. I promise you!",o:["tell","telling","speak","keep"]},
+  {q:"I was probably very ………., and in a way selfish, because I did everything myself.",o:["bossy","cheerful","lazy","funny"]},
+  {q:"Your husband's mother is your …………. .",o:["mother-in-law","sister-in-law","mother-in-laws","step mother-in-law"]},
+  {q:"You look as if you … just …up.",o:["have..woken","has… woken","had… wake","have… wakes"]},
+  {q:"We… each other since we were children.",o:["have known","known","have been knowing","has known"]},
+  {q:"Complete the proverb: Money has no …",o:["smell","smelling","color","shape"]},
+  {q:"To get money after death of a close relative:",o:["inherit","borrow","lend","give"]},
+  {q:"I'm exhausted! I __ all day.",o:["have been working","have working","has been working","were working"]},
+  {q:"I ___ to the music for an hour.",o:["have been listening","listening","am listening","listened"]},
+  {q:"I don't believe it! I missed the last … .",o:["train","tube","bicycle","station"]},
+  {q:"Tony Russell has had his __ mobile phone for only three months.",o:["new 'state of the art'","new 'state of the work'","new 'state of the impression'","new 'state of culture'"]},
+  {q:"In the UK coaches are … than the train.",o:["cheaper","much more cheap","cheap","the cheapest"]},
+  {q:"Paulo is … student in my group.",o:["the most intelligent","the more intelligent","much intelligent","as intelligent as"]},
+  {q:"… you need this to travel on a train, bus or a plane.",o:["boarding card/ pass","reclaim","baggage reclaim","aisle"]},
+  {q:"… the time of day when there is a lot of traffic.",o:["rush hour","traffic jam","traffic light","public transport"]},
+  {q:"The Scots wear ____ on occasions.",o:["Kilts","Hats","Boots","leather jacket"]},
+  {q:"In Thailand eye contact is avoided as a sign of ____ .",o:["respect","permission","promise","partnership"]},
+  {q:"In Japan you _ present your card with your both hands.",o:["have to","must to","have","shouldn't"]},
+  {q:"In most Kazakhstan families you _____take off your shoes when entering a house.",o:["should","must to","have","can't"]},
+  {q:"____ people think about themselves and not about other people.",o:["Selfish","Spoilt","Jealous","Moody"]},
+  {q:"My friend is __. I can trust on him.",o:["reliable","sensitive","ambitious","talkative"]},
+  {q:"They _ Italian. They are speaking to each other in Spanish.",o:["can't be","could","have to be","must be"]},
+  {q:"He _ be over 70. He retired 10 years ago.",o:["Must","can't","might not","have to"]},
+  {q:"In 1957 Hemingway was awarded the Nobel Prize for _.",o:["literature","art","science","history"]},
+  {q:"A person who writes about the news in a newspaper or speaks about it on TV.",o:["a reporter","a librarian","a politician","a teacher"]},
+  {q:"If I spoke better English, I ___ get a job in the hotel.",o:["would be able to","won't be able to","was able to","be able to"]},
+  {q:"They ___ find a flat yet. They are still looking for it.",o:["haven't been able to","could","are able to","can"]},
+  {q:"If I don't pass the exam, I _ it again in January.",o:["will do","will be done","did","do"]},
+  {q:"We _ an umbrella, if it rains.",o:["will take","took","taken","would take"]},
+  {q:"As soon as he _, we can have dinner.",o:["comes","come","came","will come"]},
+  {q:"Don't buy it unless you _ sure you like it.",o:["are","been","be","will be"]},
+  {q:"A tube or passage that takes smoke from a fire up through a building and out through the roof.",o:["chimney","basement","terrace","loft"]},
+  {q:"We'd have a dog, if we ________a garden.",o:["had","have","had had","would have"]},
+  {q:"Give synonym of the following word 'cosy'.",o:["comfortable","famous","interesting","sunny"]},
+  {q:"I________ married if I were you.",o:["wouldn't get","wouldn't got","wouldn't gets","didn't get"]},
+  {q:"I _ badly with my cousin.",o:["get on","go out","split up","go away"]},
+  {q:"______ eat a lot of sweets when you were a child?",o:["Did you use to","Do you use to","Does you use to","Did she used to"]},
+  {q:"Give synonym of the following word 'fancy'.",o:["admire","hate","argue","look"]},
+  {q:"My sister ______to get up at 6.00 a.m. but she doesn't do it any more.",o:["used","use","did use","using"]},
+  {q:"The town only has …. cinemas.",o:["a few","very little","little","very a few"]},
+  {q:"There aren't … cafes near here.",o:["any","much","some","plenty"]},
+  {q:"She has …. friends.",o:["a lot of","lots","little","much"]},
+  {q:"Do you want some ice cream?",o:["Just a little","Just lots of","Just many","Just a few"]},
+  {q:"This morning I bought … newspaper and … magazine, … newspaper is in my bag but I don't know where I put … magazine.",o:["a, a, the, the","a, a, the, a","the, the, the, a","a, a, a, the"]},
+  {q:"I saw … accident this morning … car crashed into … tree.",o:["an, a, the","an, an, the","an, the, the","the, the, the"]},
+  {q:"Choose the antonym of the word 'polite'.",o:["rude","splendid","glamorous","alluring"]},
+  {q:"Choose an appropriate definition to the word 'whiff'.",o:["a slight gust or puff of wind, air, vapor, smoke","air conditioner","a substance that emits and diffuses a fragrant odor","a species of matter of definite chemical composition"]},
+  {q:"There is no________ what he is aiming at.",o:["mistake","mistaking","to mistake","mistakes"]},
+  {q:"I really appreciate your ……….",o:["help","helping","helped","helps"]},
+  {q:"Choose the word that is different: jewelry / contract / training course / experience",o:["jewelry","contract","training course","experience"]},
+  {q:"Who is a surveyor?",o:["a person whose job is to measure and record the details of areas of land","a person trained and licensed to treat sick and injured people","a person who cuts people's hair","a person who compiles statistics for insurance"]},
+  {q:"He asked me, 'Have you finished reading the newspaper?' (Reported speech)",o:["He asked me if I had finished reading the newspaper.","He asked me if had I finished reading the newspaper.","He asked me if I finished reading the newspaper.","He asked if had I finished reading the newspaper."]},
+  {q:"She said, 'I really wish I had bought that new car.' (Reported speech)",o:["She told me she really wished she had bought that new car.","She told me she really wished she bought that new car.","She told me she really had wished she had bought that new car.","She told me she really had wishes she had bought that new car."]},
+  {q:"What is Fairy Tales?",o:["story about fairies or other magical creatures, usually for children","songs, stories, myths, and proverbs handed down by word of mouth","fiction with strange or otherworldly settings or characters","verse and rhythmic writing with imagery that creates emotional responses"]},
+  {q:"Choose the word that is different: history / monsters / fairies / magical creations",o:["history","monsters","fairies","magical creations"]},
+  {q:"The letter … two days ago.",o:["was sent","be send","have been sent","were sent"]},
+  {q:"He …..go out after 10 p.m.",o:["isn't allowed to","isn't allowed","aren't allowed to","isn't allow to"]},
+  {q:"Give the synonym to the word 'environment'.",o:["ecology","desert","natural reserve","endangered species"]},
+  {q:"Choose the right translation of the word 'медуза'.",o:["jellyfish","squid","shrimp","eel"]},
+  {q:"This is a house … I was born.",o:["where","which","who","what"]},
+  {q:"Talgat Musabaev is a … of Kazakh nation.",o:["hero","crew member","spacecraft","launch"]},
+  {q:"My younger sister … husband is a pilot lives in Riga.",o:["whose","that","which","who"]},
+  {q:"Choose the right definition of the word 'icon'.",o:["someone who is very famous and who people think represents a particular idea","someone who is notorious for his/her deeds","someone who represents a celebrity","someone who represents a particular idea but not a well-known"]},
+  {q:"I ____ (not / finish) my homework if you hadn't helped me.",o:["wouldn't have finished","hadn't finish","didn't finish","wouldn't finish"]},
+  {q:"If she ____ (not / pass) her driving test, she would have been really disappointed.",o:["hadn't passed","wouldn't pass","hadn't pass","didn't passed"]},
+  {q:"To find a four-leaf ________is to find good luck.",o:["clover","chamomile","cactus","oak"]},
+  {q:"The horse returned with a __ of horses.",o:["herd","group","flock","pack"]},
+  {q:"Choose the right meaning of the word: 'bride'.",o:["a woman who is about to be married","a man who is about to be married","a woman who is going to the party","a couple who is going to the wedding ceremony"]},
+  {q:"He hasn't been to Shanghai before, …?",o:["has he","is he","had he","was he"]},
+  {q:"She wasn't so happy, … ?",o:["was she","weren't she","will she","is she"]},
+  {q:"It is better to marry for___________ than for love.",o:["practical reason","life reason","your own reason","for many reason"]},
+  {q:"If only I ____ how to get there.",o:["knew","have known","have been knowing","to know"]},
+  {q:"Where did the fear of a number 13 come from?",o:["Norse mythology in ancient times","Great Wall of China","Great Pyramids","the United States"]},
+  {q:"I wish you _ so much noise. You're always doing that when I try to learn.",o:["wouldn't make","made","make","hadn't make"]},
+  {q:"A picture depicting an expanse of scenery:",o:["landscape","picture","portrait","mountains"]},
+  {q:"I've no idea …",o:["whose book it is","it is whose book","whose book is it","it is book whose"]},
+  {q:"I can't remember …..or not.",o:["whether I posted your letter","posted I your letter whether","whether posted I your letter","I whether posted your letter"]},
+  {q:"Choose the synonym to the word combination 'free time'.",o:["spare time","waste time","fun time","entertaining time"]},
+  {q:"What does 'couch potato' mean?",o:["a person who has a sedentary lifestyle with no or irregular physical activity","a person who has active lifestyle with regular physical activity","a person who has a lot of hobbies","a person who has nothing to do in his/her spare time"]},
+  {q:"She's wearing an __ flowery cotton dress.",o:["beautiful","awful","smart","nylon"]},
+  {q:"Look at that beautiful check ______mini-skirt.",o:["wool","wooled","wooly","wooling"]},
+  {q:"This is great shiny nylon roll-_______.",o:["neck","back","arm","leg"]},
+  {q:"Choose the right synonym to the underlined word. She's wearing ridiculous tight furry leggings.",o:["absurd","comfortable","smart","great"]},
+  {q:"Life was hard for my grandfather's family, but they managed to ____ by.",o:["get","write","speak","like"]},
+  {q:"We must buy tickets for the concert as soon as possible, because they will be _ out very quickly.",o:["sold","sell","did","disappear"]},
+  {q:"Please ____ off the TV and concentrate on your homework.",o:["switch","down","play","gone"]},
+  {q:"Let's stay here. I don't want to __ into my boss!",o:["bump","meet","like","jump"]},
+  {q:"He promised he ____ the new words of the Unit.",o:["would learn","would have learn","could learn","will learn"]},
+  {q:"I ______to give you a quiz today, but I'm afraid I'll get strangled if I do.",o:["was going","were going","would","going to"]},
+  {q:"'делать что-либо по привычке'",o:["force of habit","do something from mere habit","get into the habit of doing","habituality"]},
+  {q:"Choose the verb: 'раздражать'.",o:["irritate","irritating","irritation","irritant"]},
+  {q:"They agreed _______all their money.",o:["not to spend","not spending","has been spending","is not to spend"]},
+  {q:"Paparazzi means:",o:["a freelance photographer, especially one who takes candid pictures of celebrities for publication","a person who takes photographs professionally","a person who practices journalism and photography","a person employed to gather and report news"]},
+  {q:"I feel like_______ out tonight.",o:["eating","to eating","doesn't eating","don't to eat"]},
+  {q:"Many of the TV programs broadcast with subtitles for …",o:["the deaf","the old","the young","the teenagers"]},
+  {q:"I_________ become a multi-millionaire by next year.",o:["'ll have","'ll used to","'m used to","'ll getting"]},
+  {q:"I___________ to California by 2020.",o:["'ll have moved","'ll get used","'ll used to have","'ll have move"]},
+  {q:"Which word doesn't go with genetic engineering?",o:["deep space","human genome","molecule","DNA"]},
+  {q:"What is futurology?",o:["a science based on prediction","one kind of hobby","a branch of astronomy","a type of disease"]},
+  {q:"I want to put ___ as they say it really makes toddlers safer while driving.",o:["child seat","window frames","safety pin","phone card"]},
+  {q:"I worked at night for so long that when I finally started to do some ___, I found it really strange.",o:["day work","fishing boat","reading light","keep in touch"]},
+  {q:"Natural ____ is used for cooking and heating homes in our country.",o:["gas","water","light","sewing"]},
+  {q:"I hate playing on hard tennis ___ - I much prefer grass.",o:["courts","gold","steam","room"]},
+  {q:"They export a lot of wine from France. (Passive)",o:["A lot of wine is exported from France","A lot of wine was exported from France","A lot of wine is being exported from France","A lot of wine have been exported from France"]},
+  {q:"You can get married when you are 16. (Permission)",o:["You are allowed to get married when you are 16","You are allowed to get married when you 16","You was allowed get married when you 16","You have been allowed get married when you 16"]},
+  {q:"Someone who thinks about important subjects and develops new ideas:",o:["philosopher","enlightener","translator","composer"]},
+  {q:"Complete the proverb: Live and … .",o:["learn","relax","work","wonder"]},
+  {q:"When you lived in London, ____ to the theatre very often?",o:["did you use to go","do you go","have you go","do you usually go"]},
+  {q:"A new friend who you get on with quite well means:",o:["you have good relationships","you are indifferent to each other","don't care","hate each other"]},
+  {q:"Do you keep ____touch___old school friends?",o:["in … with …","on … to …","with … of …","on … for …"]},
+  {q:"There are ___________people in my salsa class.",o:["too many","too much","lot","too very many"]},
+  {q:"Can you give me _ lift to __ station.",o:["a … the …","… - …","a … - …","the … the …"]},
+  {q:"My friend's nephew speaks a lot. He is_________.",o:["talkative","friendly","shy","generous"]},
+  {q:"He promised______ me back the money.",o:["to pay","to spend","to lend","to borrow"]},
+  {q:"Where____you____ to be next week? (Future plans)",o:["are / going","is / going","do / go","did / go"]},
+  {q:"This exercise is difficult. B: I ___you to do it. (Future)",o:["will help","would help","am helping","help"]},
+  {q:"She_____ in many countries. (Present Perfect)",o:["has been","have been","was","were"]},
+  {q:"[___] the more accurate my answers are.",o:["the more I concentrate","Most concentrate I","I am concentrate","More concentrate I am"]},
+  {q:"The [____] you have, the more you want.",o:["more","Most","Richer","Intelligent"]},
+  {q:"Stop acting [____] a fool.",o:["like","As","Like as","As like"]},
+  {q:"They were late [___] usual.",o:["as","Like","As like","Like as"]},
+  {q:"His ringtone sounded [____] an alarm.",o:["like","As","Like as","As like"]},
+  {q:"The 'Great Bear' is a group ____",o:["of stars","a river","Lake","sea"]},
+  {q:"Give correct definition: Turn over",o:["Try to find information in a book","Take care of","Cancel","Give someone the right to have something"]},
+  {q:"I knew you___________ to the party.",o:["were going to go","Like to","has been to","is going to go"]},
+  {q:"Choose bad habit:",o:["smoking","cooking","cleaning","doing sports"]},
+  {q:"'насилие'",o:["violence","to hook","midfielder","to dull"]},
+  {q:"We often visit our aunt ___ lives in Norwich ___ is in East Anglia.",o:["who, which","whose, which","who, where","whose, where"]},
+  {q:"If the ferry crossing hadn't been so rough, we _ have had a nice meal.",o:["could","can","will be able to","hadn't"]},
+  {q:"Among ___________couples is the tradition of the bride circling her groom seven times under the wedding canopy.",o:["Jewish","Russian","American","British"]},
+  {q:"A person who helps the women to give a birth.",o:["a midwife","a pregnant","a nappy","a bride"]},
+  {q:"If you __________more carefully, you would not have had an accident.",o:["had driven","drove","have driven","drive"]},
+  {q:"Choose the correct sentence about comfort of travel.",o:["Flying isn't as comfortable as going by train.","Flying isn't as more comfortable as going by train.","Flying isn't as the most comfortable as going by train.","Flying isn't as like comfortable as going by train."]},
+  {q:"Travelling gives us a good___________to see wonderful monuments, cultural and historical places.",o:["opportunity","unity","comfortable","drive"]},
+  {q:"Complete the phrase. The flight was…",o:["delayed","take off","landed","straight ahead"]},
+  {q:"The Italians…",o:["eat a lot of pasta.","wear kilts on special occasion.","produce champagne.","eat raw fish."]},
+  {q:"What does she look like?",o:["She is tall, slim; she has dark, straight hair.","She likes dancing. She goes to the night club every weekend.","She is smart and neat. Boss likes her attitude to work.","She is bald and her hair is curly. She visits hairstylist once a month."]},
+  {q:"He's saving money ….. a new car.",o:["to buy","buy","to buying","to bought"]},
+  {q:"It's obvious he's only interested in ….. money.",o:["making","make","have make","to make"]},
+  {q:"Match the definition: to be able to talk to people easily and share information.",o:["communicative","experienced","self-motivated","hardworking"]},
+  {q:"'Peter will be back soon,' Tom said. Tom said that Peter ….. back soon.",o:["would be","will been","being","is being"]},
+  {q:"Macaulay Culkin ….. $4.5 million dollars for his role in Home Alone in 1990.",o:["was paid","will be paid","be paid","pay"]},
+  {q:"Fear of a number 13 come from ___.",o:["Norse mythology in ancient times","Great Wall of China","Great Pyramids","the United States"]},
+  {q:"What is the 'free time'?",o:["spare time","waste time","fun time","entertaining time"]},
+  {q:"Who is a 'couch potato'?",o:["a person who has a sedentary lifestyle with no or irregular physical activity","a person who has active lifestyle with regular physical activity","a person who has a lot of hobbies","a person who has nothing to do in his/her spare time"]},
+  {q:"She's wearing an __ flowery cotton dress. (159)",o:["elegant","beautiful","smart","nylon"]},
+  {q:"Choose the right synonym to the word 'ridiculous'.",o:["absurd","comfortable","smart","great"]},
+];
+
+let selectedCount = 30;
+let selectedMode = 'study';
+let currentQuestions = [];
+let currentIndex = 0;
+let correct = 0;
+let answered = false;
+let lastOrder = 'random';
+
+function setCount(n) {
+  selectedCount = n;
+  document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function setMode(m) {
+  selectedMode = m;
+  document.getElementById('mode-study').classList.toggle('active', m==='study');
+  document.getElementById('mode-exam').classList.toggle('active', m==='exam');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function startQuiz(order) {
+  lastOrder = order;
+  const count = Math.min(selectedCount, QUESTIONS.length);
+  let pool = order === 'random' ? shuffle(QUESTIONS) : [...QUESTIONS];
+  currentQuestions = pool.slice(0, count).map(q => {
+    const opts = [...q.o];
+    if (selectedMode === 'exam') {
+      const correct = opts[0];
+      const shuffled = shuffle(opts);
+      return { q: q.q, options: shuffled, correctIndex: shuffled.indexOf(correct) };
+    }
+    return { q: q.q, options: opts, correctIndex: 0 };
+  });
+  currentIndex = 0;
+  correct = 0;
+  answered = false;
+
+  document.getElementById('home-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = currentQuestions[currentIndex];
+  const total = currentQuestions.length;
+  document.getElementById('q-num').textContent = `Вопрос ${currentIndex+1} из ${total}`;
+  document.getElementById('q-score').textContent = `✓ ${correct}`;
+  document.getElementById('progress-fill').style.width = `${(currentIndex/total)*100}%`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('next-btn').style.display = 'none';
+
+  const labels = ['A','B','C','D'];
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(chosen) {
+  if (answered) return;
+  answered = true;
+  const q = currentQuestions[currentIndex];
+  const btns = document.querySelectorAll('.opt-btn');
+
+  if (chosen === q.correctIndex) {
+    btns[chosen].classList.add('correct');
+    correct++;
+  } else {
+    btns[chosen].classList.add('wrong');
+    btns[q.correctIndex].classList.add('reveal-correct');
+  }
+  btns.forEach(b => b.disabled = true);
+  document.getElementById('q-score').textContent = `✓ ${correct}`;
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('next-btn').textContent =
+    currentIndex < currentQuestions.length-1 ? 'Далее →' : 'Результат';
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= currentQuestions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  const total = currentQuestions.length;
+  const wrong = total - correct;
+  const pct = Math.round((correct/total)*100);
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('score-pct').textContent = pct + '%';
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('result-icon').textContent = pct >= 80 ? '🎉' : pct >= 50 ? '📚' : '💪';
+}
+
+function goHome() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('home-screen').style.display = 'block';
+}
+</script>
+</body>
+</html>
